@@ -1,0 +1,72 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*' # Triggers on version tags like v1.0.0, v1.1.0, etc.
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+        
+    - name: Restore dependencies
+      run: dotnet restore
+      
+    - name: Build and Publish
+      run: |
+        dotnet publish -c Release -r win-x64 --self-contained true `
+          /p:PublishSingleFile=true `
+          /p:IncludeNativeLibrariesForSelfExtract=true `
+          /p:PublishTrimmed=false
+      
+    - name: Get version from tag
+      id: get_version
+      run: |
+        $version = "${{ github.ref_name }}"
+        echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+      shell: pwsh
+      
+    - name: Create Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref_name }}
+        release_name: HibernateNow ${{ steps.get_version.outputs.VERSION }}
+        body: |
+          ## 🚀 HibernateNow ${{ steps.get_version.outputs.VERSION }}
+          
+          ### 📥 Installation
+          Download `HibernateNow.exe` below and run it. No installation required!
+          
+          ### ✨ What's New
+          Check the [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details.
+          
+          ### 📋 Requirements
+          - Windows 10/11 (64-bit)
+          - Administrator privileges (for hibernation)
+          
+          ### 🐛 Issues?
+          Report bugs in the [Issues](https://github.com/${{ github.repository }}/issues) section.
+        draft: false
+        prerelease: false
+        
+    - name: Upload Release Asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./bin/Release/net9.0/win-x64/publish/HibernateNow.exe
+        asset_name: HibernateNow.exe
+        asset_content_type: application/octet-stream

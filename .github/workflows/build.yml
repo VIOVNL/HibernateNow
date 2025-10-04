@@ -1,0 +1,47 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+        
+    - name: Restore dependencies
+      run: dotnet restore
+      
+    - name: Build
+      run: dotnet build --configuration Release --no-restore
+      
+    - name: Publish (verify build)
+      run: |
+        dotnet publish -c Release -r win-x64 --self-contained true `
+          /p:PublishSingleFile=true `
+          /p:IncludeNativeLibrariesForSelfExtract=true `
+          /p:PublishTrimmed=false
+      
+    - name: Get executable size
+      run: |
+        $file = Get-Item "bin\Release\net9.0\win-x64\publish\HibernateNow.exe"
+        $sizeMB = [math]::Round($file.Length/1MB,2)
+        Write-Host "✅ Build successful! Executable size: $sizeMB MB"
+      shell: pwsh
+      
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: HibernateNow-${{ github.sha }}
+        path: bin/Release/net9.0/win-x64/publish/HibernateNow.exe
+        retention-days: 7

@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HibernateNow.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="300"
+        x:Class="HibernateNow.Views.CountdownWindow"
+        x:DataType="vm:CountdownViewModel"
+        Title="Hibernate Countdown"
+        Width="350" Height="350"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        Topmost="True"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent">
+
+    <Design.DataContext>
+        <vm:CountdownViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.countdown">
+            <Setter Property="FontSize" Value="64"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemAccentColor}"/>
+        </Style>
+    </Window.Styles>
+
+    <Border Background="{DynamicResource SystemControlBackgroundAltHighBrush}" 
+            BorderBrush="Gray"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="15">
+        <StackPanel Spacing="10" VerticalAlignment="Center">
+            <!-- Warning Icon -->
+            <TextBlock Text="⚠️" 
+                       FontSize="36" 
+                       HorizontalAlignment="Center"/>
+            
+            <!-- Title -->
+            <TextBlock Text="Hibernating in:" 
+                       FontSize="15" 
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"/>
+            
+            <!-- Countdown Number -->
+            <TextBlock Classes="countdown" 
+                       Text="{Binding RemainingSeconds}"/>
+            
+            <!-- Seconds Label -->
+            <TextBlock Text="seconds" 
+                       FontSize="13" 
+                       Opacity="0.7"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,5"/>
+            
+            <!-- Cancel Button -->
+            <Button Content="❌ Cancel"
+                    Command="{Binding CancelCommand}"
+                    HorizontalAlignment="Center"
+                    MinWidth="180"
+                    Padding="12,8"
+                    FontSize="13"
+                    FontWeight="SemiBold"/>
+                    <TextBlock Text="Press ESC or SPACE to cancel"
+                       FontSize="11"
+                       Opacity="0.6"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"/>
+        </StackPanel>
+    </Border>
+</Window>
